@@ -33,6 +33,10 @@ try:
 except ImportError:
     from renderer import Renderer
 try:
+    from .room_loop import RoomLoop
+except ImportError:
+    from room_loop import RoomLoop
+try:
     from .tracking import EyeTracker, GestureGate, HandSeal, Segmenter, to_mp
 except ImportError:
     from tracking import EyeTracker, GestureGate, HandSeal, Segmenter, to_mp
@@ -61,6 +65,8 @@ def parse_args(argv=None) -> argparse.Namespace:
     ap.add_argument("--virtual-device", default=None)
     ap.add_argument("--static-plate", action="store_true",
                     help="Show only the captured background (default: live room, person removed)")
+    ap.add_argument("--loop-seconds", type=float, default=None,
+                    help="Record the empty room for this long and repeat it while vanished; 0 shows a still picture")
     ap.add_argument("--no-sound", action="store_true")
     ap.add_argument("--no-flash", action="store_true", help="Disable the red Tsukuyomi flash")
     ap.add_argument("--no-hud", action="store_true", help="No text in the preview")
@@ -293,6 +299,10 @@ def run(args: argparse.Namespace, guard=None, window: str = WINDOW) -> int:
     phase = "calibrating"
     phase_started = time.perf_counter()
     samples: list[np.ndarray] = []
+    loop_seconds = args.loop_seconds or 0.0
+    live_room = not args.static_plate and args.loop_seconds is None
+    capture_seconds = CALIBRATION_SECONDS + loop_seconds
+    room: RoomLoop | None = None
     plate: np.ndarray | None = None
     effect: ItachiEffect | None = None
     mask = dilated = None
@@ -302,7 +312,7 @@ def run(args: argparse.Namespace, guard=None, window: str = WINDOW) -> int:
     t_start = time.perf_counter()
     fps_est = args.fps
     last_frame_t = t_start
-    print(f"[Itachi] Step out of the frame for {CALIBRATION_SECONDS:g} seconds: capturing the background.")
+    print(f"[Itachi] Step out of the frame for {capture_seconds:g} seconds: capturing the background.")
 
     def start_effect(appearing: bool, frame_bgr: np.ndarray, now_ms: int) -> bool:
         nonlocal effect, phase, phase_started, mask, dilated
@@ -368,24 +378,32 @@ def run(args: argparse.Namespace, guard=None, window: str = WINDOW) -> int:
                 if black or stalled:
                     phase_started = now
                     samples.clear()
+                    room = None
                 elapsed = now - phase_started
-                if elapsed >= CALIBRATION_SECONDS - SAMPLE_SECONDS:
+                if loop_seconds and elapsed >= CALIBRATION_SECONDS:
+                    room = room or RoomLoop(loop_seconds)
+                    room.add(frame)
+                if elapsed >= capture_seconds - SAMPLE_SECONDS:
                     samples.append(frame.copy())
-                if elapsed >= CALIBRATION_SECONDS:
+                if elapsed >= capture_seconds:
                     plate = np.median(np.stack(samples[-20:]), axis=0).astype(np.uint8)
                     samples.clear()
+                    if room:
+                        room.finish()
                     renderer.upload_plate(plate)
                     phase = "ready"
                     gate.reset(armed=True)
                     print("[Itachi] Background ready. Step back in and join your hands at your chest to vanish.")
                 output = frame
-                status = f"CAPTURING BACKGROUND: step out of the frame ({max(0.0, CALIBRATION_SECONDS - elapsed):.0f})"
+                status = f"CAPTURING BACKGROUND: step out of the frame ({max(0.0, capture_seconds - elapsed):.0f})"
                 if stalled:
                     status = "NO SIGNAL from the webcam: check the connection (details in the console)"
                 elif black:
                     status = "BLACK IMAGE: close Zoom/Teams/OBS, check camera privacy (console)"
 
             elif phase in ("ready", "vanished"):
+                if room and phase == "vanished":
+                    renderer.show_plate(room.frame_at(now - t_start))
                 need_check = now - last_check >= 0.085
                 if phase == "vanished" or need_check:
                     mask, dilated = segmenter(frame, ms, width, height)
@@ -403,8 +421,8 @@ def run(args: argparse.Namespace, guard=None, window: str = WINDOW) -> int:
                 elif phase == "vanished":
                     renderer.upload_frame(frame, mask, dilated)
                     renderer.render_birds([])
-                    output = renderer.composite(effect.uniforms(TOTAL + 1, None, not args.static_plate, False, now)
-                                                if effect else _plate_uniforms(not args.static_plate, now))
+                    output = renderer.composite(effect.uniforms(TOTAL + 1, None, live_room, False, now)
+                                                if effect else _plate_uniforms(live_room, now))
                     status = "INVISIBLE: hands together at chest (or R) to reappear"
                 else:
                     output = frame
@@ -413,10 +431,12 @@ def run(args: argparse.Namespace, guard=None, window: str = WINDOW) -> int:
                 appearing = phase == "appearing"
                 age = now - phase_started
                 tau = TOTAL - age * APPEAR_SPEED if appearing else age
+                if room:
+                    renderer.show_plate(room.frame_at(now - t_start))
                 mask, dilated = segmenter(frame, ms, width, height)
                 eyes = eyes_tracker(to_mp(frame), ms) if tau < BURST[1] + 0.15 else None
                 output = effect.render(tau, -1.0 if appearing else 1.0, frame, mask, dilated, eyes,
-                                       not args.static_plate, not args.no_flash, now - t_start, fps_est)
+                                       live_room, not args.no_flash, now - t_start, fps_est)
                 status = ""
                 if (appearing and tau <= 0) or (not appearing and tau >= TOTAL):
                     phase = "ready" if appearing else "vanished"
@@ -436,6 +456,7 @@ def run(args: argparse.Namespace, guard=None, window: str = WINDOW) -> int:
             if key == ord(" "):
                 phase, phase_started, effect = "calibrating", now, None
                 samples.clear()
+                room = None
                 sound.stop()
                 print("[Itachi] New background: step out of the frame.")
             elif key == ord("v") and phase == "ready":

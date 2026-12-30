@@ -277,12 +277,6 @@ button:disabled {
   border-color: var(--danger);
 }
 
-.field input[type='checkbox'] {
-  width: 16px;
-  height: 16px;
-  accent-color: var(--accent);
-}
-
 .start {
   height: 52px;
   min-width: 148px;

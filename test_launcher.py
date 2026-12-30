@@ -13,7 +13,7 @@ import numpy as np
 from local_app import launcher, vanish_cam
 
 ENGINE = [sys.executable, str(Path(vanish_cam.__file__).resolve())]
-NORMAL = {"mode": "normal", "camera": 0, "gokuDelay": "1", "staticPlate": False}
+NORMAL = {"mode": "normal", "camera": 0, "gokuDelay": "1", "loopSeconds": "5"}
 
 
 class Closing:
@@ -97,9 +97,9 @@ class OptionsTests(unittest.TestCase):
             ({"mode": "naruto", "camera": 9}, ["--mode", "naruto", "--camera", "9"]),
             ({"mode": "goku", "gokuDelay": "0,5"},
              ["--mode", "goku", "--camera", "0", "--goku-delay", "0.5"]),
-            ({"mode": "itachi"}, ["--mode", "itachi", "--camera", "0"]),
-            ({"mode": "itachi", "staticPlate": True},
-             ["--mode", "itachi", "--camera", "0", "--static-plate"]),
+            ({"mode": "itachi"}, ["--mode", "itachi", "--camera", "0", "--loop-seconds", "5.0"]),
+            ({"mode": "itachi", "loopSeconds": "2,5"},
+             ["--mode", "itachi", "--camera", "0", "--loop-seconds", "2.5"]),
             ({"mode": "normal", "gokuDelay": "abc"}, ["--mode", "normal", "--camera", "0"]),
         ):
             with self.subTest(changes):
@@ -115,8 +115,8 @@ class OptionsTests(unittest.TestCase):
             {**NORMAL, "mode": "goku", "gokuDelay": "abc"},
             {**NORMAL, "mode": "goku", "gokuDelay": None},
             {"mode": "goku", "camera": 0},
-            {**NORMAL, "staticPlate": True},
-            {**NORMAL, "mode": "itachi", "staticPlate": "yes"},
+            {**NORMAL, "mode": "itachi", "loopSeconds": "31"},
+            {**NORMAL, "mode": "itachi", "loopSeconds": 5},
         ):
             with self.subTest(options), self.assertRaises(ValueError):
                 launcher.engine_options(options)

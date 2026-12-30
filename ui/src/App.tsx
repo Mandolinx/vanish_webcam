@@ -1,6 +1,8 @@
 import { useEffect, useReducer } from 'react'
 import { start, type Mode, type Settings } from './bridge'
-import { canStart, initialState, isValidDelay, LAST_CAMERA, reduce, type Phase } from './state'
+import {
+  canStart, captureSeconds, initialState, isValidDelay, isValidLoop, LAST_CAMERA, reduce, type Phase,
+} from './state'
 import { useCamera } from './useCamera'
 
 const EFFECTS: Record<Mode, { title: string; detail: string }> = {
@@ -14,16 +16,15 @@ const EFFECTS: Record<Mode, { title: string; detail: string }> = {
 export function App({ settings }: { settings: Settings }) {
   const [state, dispatch] = useReducer(reduce, settings, initialState)
   useCamera(state, dispatch)
-  const { mode, phase, gokuDelay, staticPlate, error } = state
+  const { mode, phase, gokuDelay, loopSeconds, error } = state
   const camera = state.request.index
   const running = phase.kind === 'running'
   const ready = canStart(state)
-  const delayError = !isValidDelay(gokuDelay)
 
   const launch = async () => {
     dispatch({ type: 'started' })
     const result = await start({
-      mode, camera, gokuDelay, staticPlate: mode === 'itachi' && staticPlate,
+      mode, camera, gokuDelay, loopSeconds,
     }).catch((reason) => ({ ok: false, error: String(reason) }))
     dispatch({ type: 'finished', error: result.error.replace(/^.*?ERROR:\s*/, '') })
   }
@@ -100,41 +101,25 @@ export function App({ settings }: { settings: Settings }) {
         <div className="launch">
           <div className="options">
             {mode === 'goku' ? (
-              <>
-                <label className="field">
-                  Hold the gesture for
-                  <input
-                    type="text"
-                    inputMode="decimal"
-                    placeholder="1"
-                    value={gokuDelay}
-                    disabled={running}
-                    aria-invalid={delayError}
-                    aria-describedby="delay-hint"
-                    onChange={(event) => dispatch({ type: 'goku-delay', value: event.target.value })}
-                  />
-                  seconds
-                </label>
-                <p id="delay-hint" className={delayError ? 'invalid' : ''} role={delayError ? 'alert' : undefined}>
-                  {delayError
-                    ? 'Enter a number greater than zero, such as 0.5.'
-                    : 'The same time applies to vanishing and reappearing.'}
-                </p>
-              </>
+              <SecondsField
+                label="Hold the gesture for"
+                value={gokuDelay}
+                valid={isValidDelay(gokuDelay)}
+                hint="The same time applies to vanishing and reappearing."
+                problem="Enter a number greater than zero, such as 0.5."
+                disabled={running}
+                onChange={(value) => dispatch({ type: 'goku-delay', value })}
+              />
             ) : mode === 'itachi' ? (
-              <>
-                <label className="field">
-                  <input
-                    type="checkbox"
-                    checked={staticPlate}
-                    disabled={running}
-                    aria-describedby="plate-hint"
-                    onChange={(event) => dispatch({ type: 'static-plate', value: event.target.checked })}
-                  />
-                  Freeze the room while vanished
-                </label>
-                <p id="plate-hint">Fixes a leftover outline of you, but the background stops moving.</p>
-              </>
+              <SecondsField
+                label="Record the empty room for"
+                value={loopSeconds}
+                valid={isValidLoop(loopSeconds)}
+                hint="The clip repeats while you are vanished. 0 shows a still picture."
+                problem="Enter 0, or a number from 1 to 30."
+                disabled={running}
+                onChange={(value) => dispatch({ type: 'loop-seconds', value })}
+              />
             ) : (
               <p>This effect has no options.</p>
             )}
@@ -146,12 +131,45 @@ export function App({ settings }: { settings: Settings }) {
           <p className="note error" role="alert">{error}</p>
         ) : (
           <p className="note">
-            After you start, step out of the frame for 4 seconds while the empty room is captured.
+            After you start, step out of the frame for {captureSeconds(state)} seconds while the empty room is captured.
             Press Q in the effect window to come back here.
           </p>
         )}
       </main>
     </div>
+  )
+}
+
+interface SecondsFieldProps {
+  label: string
+  value: string
+  valid: boolean
+  hint: string
+  problem: string
+  disabled: boolean
+  onChange: (value: string) => void
+}
+
+function SecondsField({ label, value, valid, hint, problem, disabled, onChange }: SecondsFieldProps) {
+  return (
+    <>
+      <label className="field">
+        {label}
+        <input
+          type="text"
+          inputMode="decimal"
+          value={value}
+          disabled={disabled}
+          aria-invalid={!valid}
+          aria-describedby="seconds-hint"
+          onChange={(event) => onChange(event.target.value)}
+        />
+        seconds
+      </label>
+      <p id="seconds-hint" className={valid ? '' : 'invalid'} role={valid ? undefined : 'alert'}>
+        {valid ? hint : problem}
+      </p>
+    </>
   )
 }
 

@@ -128,6 +128,16 @@ def goku_hold_time(value: str) -> float:
         raise argparse.ArgumentTypeError("the hold time must be a number greater than zero.") from None
 
 
+def loop_length(value: str) -> float:
+    try:
+        seconds = float(value.strip().replace(",", "."))
+    except ValueError:
+        seconds = -1.0
+    if not (seconds == 0 or 1 <= seconds <= 30):
+        raise argparse.ArgumentTypeError("the room clip must be 0 or from 1 to 30 seconds.")
+    return seconds
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Choose a disappearance effect for the webcam."
@@ -165,6 +175,11 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--static-plate", action="store_true",
         help="Itachi only: show the captured background instead of the live room while vanished",
+    )
+    parser.add_argument(
+        "--loop-seconds", type=loop_length, default=None, metavar="SECONDS",
+        help="Itachi only: record the empty room for this long and repeat it while vanished; "
+             "0 shows a still picture",
     )
     parser.add_argument(
         "--goku-delay", type=goku_hold_time, default=None, metavar="SECONDS",
@@ -962,7 +977,7 @@ def itachi_args(args: argparse.Namespace) -> argparse.Namespace:
     options = itachi_app().parse_args([])
     if (args.width, args.height) != (960, 540):
         options.width, options.height = args.width, args.height
-    for name in ("camera", "fps", "no_mirror", "fullscreen", "gesture_debug", "static_plate",
+    for name in ("camera", "fps", "no_mirror", "fullscreen", "gesture_debug", "static_plate", "loop_seconds",
                  "virtual_camera", "virtual_backend", "virtual_device"):
         setattr(options, name, getattr(args, name))
     return options

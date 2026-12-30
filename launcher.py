@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import base64
 import os
 import subprocess
@@ -32,13 +33,10 @@ def engine_options(options: object) -> list[str]:
     if not isinstance(options, dict):
         raise ValueError("Invalid options.")
     mode, camera = options.get("mode"), options.get("camera")
-    static_plate = options.get("staticPlate", False)
     if mode not in vanish_cam.edition_modes():
         raise ValueError("Unknown effect.")
     if type(camera) is not int or not 0 <= camera <= 9:
         raise ValueError("The webcam must be a number from 0 to 9.")
-    if type(static_plate) is not bool or (static_plate and mode != "itachi"):
-        raise ValueError("Only the Itachi effect can freeze the room.")
     argv = ["--mode", mode, "--camera", str(camera)]
     if mode == "goku":
         try:
@@ -46,8 +44,12 @@ def engine_options(options: object) -> list[str]:
         except (KeyError, AttributeError, ValueError):
             raise ValueError("The hold time must be a number greater than zero.") from None
         argv += ["--goku-delay", str(delay)]
-    if static_plate:
-        argv.append("--static-plate")
+    if mode == "itachi":
+        try:
+            loop = vanish_cam.loop_length(options["loopSeconds"])
+        except (KeyError, AttributeError, argparse.ArgumentTypeError):
+            raise ValueError("The room clip must be 0 or from 1 to 30 seconds.") from None
+        argv += ["--loop-seconds", str(loop)]
     return argv
 
 

@@ -26,6 +26,7 @@ MORPH = (0.30, 0.58)           # tomoe -> Mangekyo
 FLASHES = ((0.60, 0.66, 1.0), (0.72, 0.755, 0.75))   # Tsukuyomi strobes
 BURST = (0.86, 1.80)           # body tears into crows, edges first, eyes last
 INK_LEAD = 0.42                # plumage spreads this long before release
+ROOM_FADE = (0.05, 0.60)       # live room fades to the recorded one, before the body opens
 TOTAL = 5.0                    # feathers settle; then the clean plate remains
 APPEAR_SPEED = 1.25            # reappearance plays the timeline faster
 
@@ -364,7 +365,7 @@ class ItachiEffect:
             "u_eye_on": eye_on,
             "u_eye_morph": float(smoothstep(*MORPH, tau)),
             "u_eye_spin": float(-(2 * math.pi * 1.6 * smoothstep(0.05, 0.62, tau) + 0.35 * tau)),
-            "u_live_plate": 1.0 if live_plate else 0.0,
+            "u_live_plate": 1.0 if live_plate else float(1 - smoothstep(*ROOM_FADE, tau)),
             "u_time": float(wall_time % 100.0),
         }
         shake = math.exp(-max(0.0, tau - BURST[0]) * 5.0) * smoothstep(BURST[0] - 0.02, BURST[0] + 0.03, tau)

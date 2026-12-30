@@ -14,7 +14,7 @@ export type Phase =
 export interface State {
   mode: Mode
   gokuDelay: string
-  staticPlate: boolean
+  loopSeconds: string
   request: CameraRequest
   phase: Phase
   error: string
@@ -23,7 +23,7 @@ export interface State {
 export type Action =
   | { type: 'pick'; mode: Mode }
   | { type: 'goku-delay'; value: string }
-  | { type: 'static-plate'; value: boolean }
+  | { type: 'loop-seconds'; value: string }
   | { type: 'open-camera'; index: number }
   | { type: 'frame'; request: CameraRequest; frame: string }
   | { type: 'no-signal'; request: CameraRequest }
@@ -35,7 +35,7 @@ export const LAST_CAMERA = 9
 export const initialState = (settings: Settings): State => ({
   mode: settings.modes[0]!,
   gokuDelay: '1',
-  staticPlate: false,
+  loopSeconds: '5',
   request: { index: settings.camera },
   phase: { kind: 'opening' },
   error: '',
@@ -51,8 +51,8 @@ export function reduce(state: State, action: Action): State {
       return { ...state, mode: action.mode, error: '' }
     case 'goku-delay':
       return { ...state, gokuDelay: action.value }
-    case 'static-plate':
-      return { ...state, staticPlate: action.value }
+    case 'loop-seconds':
+      return { ...state, loopSeconds: action.value }
     case 'open-camera':
       return { ...state, request: { index: action.index }, phase: { kind: 'opening' }, error: '' }
     case 'frame':
@@ -66,11 +66,25 @@ export function reduce(state: State, action: Action): State {
   }
 }
 
-/** Same rule as parse_goku_delay in goku_settings.py: empty means 1 second. */
-export const isValidDelay = (text: string) => {
-  const value = text.trim().replace(',', '.') || '1'
-  return /^(\d+\.?\d*|\.\d+)$/.test(value) && Number(value) > 0
+const seconds = (text: string) => {
+  const value = text.trim().replace(',', '.')
+  return /^(\d+\.?\d*|\.\d+)$/.test(value) ? Number(value) : NaN
 }
 
+/** Same rule as parse_goku_delay in goku_settings.py: empty means 1 second. */
+export const isValidDelay = (text: string) => seconds(text.trim() || '1') > 0
+
+/** Same rule as loop_length in vanish_cam.py. */
+export const isValidLoop = (text: string) => {
+  const value = seconds(text)
+  return value === 0 || (value >= 1 && value <= 30)
+}
+
+/** How long to stay out of the frame: 4 seconds, plus the room clip for Itachi. */
+export const captureSeconds = ({ mode, loopSeconds }: State) =>
+  mode === 'itachi' && isValidLoop(loopSeconds) ? 4 + seconds(loopSeconds) : 4
+
 export const canStart = (state: State) =>
-  state.phase.kind === 'live' && (state.mode !== 'goku' || isValidDelay(state.gokuDelay))
+  state.phase.kind === 'live' &&
+  (state.mode !== 'goku' || isValidDelay(state.gokuDelay)) &&
+  (state.mode !== 'itachi' || isValidLoop(state.loopSeconds))

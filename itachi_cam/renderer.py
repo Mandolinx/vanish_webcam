@@ -174,13 +174,17 @@ class Renderer:
         self.crow_prog["u_ground"].value = tuple(float(v) for v in bottom * 0.5)
 
     def upload_plate(self, plate_bgr: np.ndarray) -> None:
-        self.plate_tex.write(np.ascontiguousarray(plate_bgr).tobytes())
+        self.show_plate(plate_bgr)
         small = cv2.resize(plate_bgr, (96, 54), interpolation=cv2.INTER_AREA)
         small = cv2.GaussianBlur(small, (0, 0), 3)
         self.env_tex.write(np.ascontiguousarray(small[:, :, ::-1]).tobytes())
         f = plate_bgr.astype(np.float32) / 255.0
         h = f.shape[0]
         self.set_lighting(f[: h // 2].mean((0, 1)), f[h // 2:].mean((0, 1)))
+
+    def show_plate(self, plate_bgr: np.ndarray) -> None:
+        """Change only the background picture; the birds keep their lighting."""
+        self.plate_tex.write(np.ascontiguousarray(plate_bgr).tobytes())
 
     def upload_frame(self, frame_bgr: np.ndarray, mask: np.ndarray, dilated: np.ndarray) -> None:
         self.cam_tex.write(np.ascontiguousarray(frame_bgr).tobytes())

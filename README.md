@@ -15,13 +15,13 @@ Runs on **Windows** and on **macOS with Apple silicon** (M1 or later). See [macO
 1. Windows: double-click `START_LOCAL.bat`. macOS: double-click `START_LOCAL.command` (see [macOS](#macos)).
 2. In the VanishCam window, choose **Normal Vanish**, **Naruto Vanish**, **Particles**, **Goku**, or **Itachi Uchiha Disappear** with the mouse or keys `1` to `5`.
    Goku shows how long to hold the gesture: the default is 1 second, and any
-   number greater than zero works, such as `0.5` or `0,5`. Itachi can freeze the
-   room while you are vanished, which fixes a leftover outline of you.
+   number greater than zero works, such as `0.5` or `0,5`. Itachi records the
+   empty room for a few seconds and repeats that clip while you are vanished.
 3. Check the live preview. If it shows the wrong webcam, change it with **−** and **+**.
    If there is no signal, close other apps that use the webcam and press **Retry camera**.
    Then press **Start** or `Enter`. The window hides while the effect runs and
    comes back when you quit the effect with `Q`.
-4. Step out of the camera frame for 4 seconds while the empty background is captured.
+4. Step out of the camera frame for 4 seconds while the empty background is captured. For Itachi, stay out for the length of the room clip as well.
 
 **Normal Vanish:** Raise your index and middle fingers in a V sign. The dissolve starts as soon as the gesture is recognized and lasts about 3.6 seconds.
 
@@ -31,7 +31,7 @@ Runs on **Windows** and on **macOS with Apple silicon** (M1 or later). See [macO
 
 **Naruto Vanish:** Bring your palms together in front of the webcam, with your fingers side by side rather than interlaced. Keep both hands visible. As soon as the gesture is recognized, you vanish in a cloud of smoke and a wooden log appears, falls, and remains visible until you press `R`. No microphone is needed. Naruto mode uses `hand_landmarker.task` to track both hands. `assets/vanish.MP3` plays through your computer speakers when the disappearance starts, including when triggered with `V`. You can trigger it again after pressing `R`.
 
-**Itachi Uchiha Disappear (3D):** Touch both hands together in front of your chest. The Sharingan appears on your real eyes (tracked with the Face Landmarker) and turns into the Mangekyo, the scene cools with two red Tsukuyomi flashes, an ink front of feather scales spreads over your body and it bursts into a flock of real 3D crows (articulated wings, motion blur) that carry your silhouette away; 3D feathers drift down and the clean room remains. Separate your hands, then join them again to reappear: the crows converge and rebuild your body. About 5 seconds to vanish, a little faster to reappear, with synthesised sound (Sharingan, boom, wingbeats, caws). It is rendered with OpenGL by the engine in `local_app/itachi_cam/` (needs OpenGL 3.3, available on every supported Windows PC and Apple silicon Mac; `moderngl` is installed by the launcher). Keys: `V` vanish, `R` reappear, `SPACE` new background, `F` fullscreen, `H` hide the status line, `M` mute, `Q` quit. Default size 1280x720 (`--width`/`--height` to change it). If a shadow of your outline remains after you vanish, tick **Freeze the room while vanished** (or add `--static-plate`) to show only the captured background; the room stays frozen until you reappear. Put `itachi_cam/assets/disappear.wav` and/or `appear.wav` to replace the sound.
+**Itachi Uchiha Disappear (3D):** Touch both hands together in front of your chest. The Sharingan appears on your real eyes (tracked with the Face Landmarker) and turns into the Mangekyo, the scene cools with two red Tsukuyomi flashes, an ink front of feather scales spreads over your body and it bursts into a flock of real 3D crows (articulated wings, motion blur) that carry your silhouette away; 3D feathers drift down and the clean room remains. Separate your hands, then join them again to reappear: the crows converge and rebuild your body. About 5 seconds to vanish, a little faster to reappear, with synthesised sound (Sharingan, boom, wingbeats, caws). It is rendered with OpenGL by the engine in `local_app/itachi_cam/` (needs OpenGL 3.3, available on every supported Windows PC and Apple silicon Mac; `moderngl` is installed by the launcher). Keys: `V` vanish, `R` reappear, `SPACE` new background, `F` fullscreen, `H` hide the status line, `M` mute, `Q` quit. Default size 1280x720 (`--width`/`--height` to change it). The launcher window records the empty room for the time you set (5 seconds by default) and repeats that clip while you are vanished; `0` shows a still picture. From the command line, use `--loop-seconds 5`. Without that option the room stays live, which can leave a faint outline of you when the webcam changes its exposure. Put `itachi_cam/assets/disappear.wav` and/or `appear.wav` to replace the sound.
 
 To start a mode without the VanishCam window:
 

@@ -10,7 +10,7 @@ export interface StartOptions {
   mode: Mode
   camera: number
   gokuDelay: string
-  staticPlate: boolean
+  loopSeconds: string
 }
 
 export interface StartResult {

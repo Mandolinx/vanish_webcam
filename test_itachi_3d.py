@@ -2,16 +2,21 @@
 
 import argparse
 import importlib
+import io
 import sys
 import unittest
 from unittest.mock import MagicMock, patch
 
+import numpy as np
+
 from local_app import vanish_cam as app
+from local_app.itachi_cam.room_loop import RoomLoop
 
 
 def vanish_args(**overrides):
     values = dict(camera=2, width=960, height=540, fps=30.0, no_mirror=False, fullscreen=False,
-                  gesture_debug=False, static_plate=False, virtual_camera=None, virtual_backend=None, virtual_device=None,
+                  gesture_debug=False, static_plate=False, loop_seconds=None,
+                  virtual_camera=None, virtual_backend=None, virtual_device=None,
                   mode="itachi", self_test=False)
     values.update(overrides)
     return argparse.Namespace(**values)
@@ -46,6 +51,26 @@ class Itachi3DTests(unittest.TestCase):
             with self.subTest(extra=extra), \
                  patch.object(sys, "argv", ["vanish_cam.py", "--mode", "itachi", *extra]):
                 self.assertIs(app.itachi_args(app.parse_args()).static_plate, expected)
+
+    def test_loop_length_reaches_the_engine_and_bad_values_are_usage_errors(self):
+        for extra, expected in (([], None), (["--loop-seconds", "0"], 0), (["--loop-seconds", "2,5"], 2.5)):
+            with self.subTest(extra=extra), \
+                 patch.object(sys, "argv", ["vanish_cam.py", "--mode", "itachi", *extra]):
+                self.assertEqual(app.itachi_args(app.parse_args()).loop_seconds, expected)
+        for text in ("0.5", "31", "-1", "nan", "abc"):
+            with self.subTest(text=text), patch("sys.stderr", io.StringIO()), \
+                 patch.object(sys, "argv", ["vanish_cam.py", "--loop-seconds", text]), \
+                 self.assertRaises(SystemExit):
+                app.parse_args()
+
+    def test_room_loop_repeats_without_a_jump(self):
+        room = RoomLoop(3.0)
+        for level in range(0, 180, 2):  # 90 frames that brighten steadily: a plain cut would jump by 178
+            room.add(np.full((48, 64, 3), level, np.uint8))
+        room.finish()
+        levels = [float(room.frame_at(i / 30 + 0.001).mean()) for i in range(180)]
+        self.assertLess(max(abs(a - b) for a, b in zip(levels, levels[1:])), 15)
+        self.assertGreater(max(levels) - min(levels), 100)
 
     def test_run_routes_itachi_to_the_3d_engine_with_the_guard(self):
         guard, modes = MagicMock(), []
