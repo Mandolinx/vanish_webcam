@@ -10,6 +10,8 @@ from unittest.mock import MagicMock, patch
 import numpy as np
 
 from local_app import vanish_cam as app
+from local_app.itachi_cam.effect import QUALITY, ItachiEffect
+from local_app.itachi_cam.renderer import Camera
 from local_app.itachi_cam.room_loop import RoomLoop
 
 
@@ -71,6 +73,25 @@ class Itachi3DTests(unittest.TestCase):
         levels = [float(room.frame_at(i / 30 + 0.001).mean()) for i in range(180)]
         self.assertLess(max(abs(a - b) for a, b in zip(levels, levels[1:])), 15)
         self.assertGreater(max(levels) - min(levels), 100)
+
+    def test_every_crow_leaves_the_picture_without_fading(self):
+        width, height = 640, 360
+        camera = Camera(width, height)
+        mask = np.zeros((height, width), np.float32)
+        mask[90:, 220:420] = 1.0
+        frame = np.full((height, width, 3), 90, np.uint8)
+        for seed in range(5):
+            crows = ItachiEffect(MagicMock(camera=camera), frame, mask, QUALITY["high"], seed=seed)
+            for end in crows.crow["t0"] + crows.crow["dur"]:
+                birds = crows.crows_at(float(end) - 0.001, 1.0)
+                self.assertTrue(np.all(birds[:, 25] == 1.0), "a crow is see-through")
+            last = [crows._crow_pos(end, np.array([i]))[0]
+                    for i, end in enumerate(crows.crow["t0"] + crows.crow["dur"])]
+            for (x, y, z), size in zip(last, crows.crow["size"]):
+                wing = 0.53 * size  # centre to wing tip
+                past_side = abs(x) - camera.tan_x * -z > wing
+                past_top_or_bottom = abs(y) - camera.tan_y * -z > wing
+                self.assertTrue(past_side or past_top_or_bottom or z > wing, "a crow ends in view")
 
     def test_run_routes_itachi_to_the_3d_engine_with_the_guard(self):
         guard, modes = MagicMock(), []

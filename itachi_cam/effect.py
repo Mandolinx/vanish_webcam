@@ -30,6 +30,9 @@ ROOM_FADE = (0.05, 0.60)       # live room fades to the recorded one, before the
 TOTAL = 5.0                    # feathers settle; then the clean plate remains
 APPEAR_SPEED = 1.25            # reappearance plays the timeline faster
 
+CROW_REACH = 0.62              # centre to wing tip of a crow of size 1, wings spread
+EXIT_MARGIN = 1.15             # fly this far past the edge, so the last drawn frame is clear too
+
 
 def smoothstep(a: float, b: float, x):
     t = np.clip((x - a) / (b - a), 0.0, 1.0)
@@ -207,15 +210,22 @@ class ItachiEffect:
                 z = D * rng.uniform(3.0, 6.0)
                 p3[i] = (out[i, 0] * D * rng.uniform(0.6, 2.4), D * rng.uniform(0.6, 2.2), -z)
                 dur[i] = rng.uniform(1.6, 2.2)
+        size = np.where(rng.random(n_crows) < 0.55, rng.uniform(0.55, 0.85, n_crows),
+                        rng.uniform(0.36, 0.55, n_crows)) * body_w_m / 0.95
+        size[heroes] = body_w_m * rng.uniform(0.75, 0.9, hero_count) / 0.95
+        # Every bird must leave the picture: stretch any flight that would end in view,
+        # along its own heading, until the whole bird is past the nearest edge.
+        # (The "toward" birds leave by passing the camera.)
+        for i in np.flatnonzero(cat != 2):
+            reach = CROW_REACH * size[i]
+            edge = np.array([tx, ty]) * -p3[i, 2] + reach * np.hypot(1, [tx, ty])
+            p3[i, :2] *= max(1.0, EXIT_MARGIN * np.min(edge / np.maximum(np.abs(p3[i, :2]), 1e-6)))
         burst_out = out * (D * rng.uniform(0.12, 0.32, n_crows))[:, None]
         p1 = p0 + burst_out + np.stack([
             np.zeros(n_crows), D * rng.uniform(0.04, 0.22, n_crows), D * rng.uniform(-0.05, 0.25, n_crows)], 1)
         bend = rng.normal(0, 0.28 * D, (n_crows, 3))
         bend[:, 2] *= 0.5
         p2 = p1 + (p3 - p1) * rng.uniform(0.45, 0.7, n_crows)[:, None] + bend
-        size = np.where(rng.random(n_crows) < 0.55, rng.uniform(0.55, 0.85, n_crows),
-                        rng.uniform(0.36, 0.55, n_crows)) * body_w_m / 0.95
-        size[heroes] = body_w_m * rng.uniform(0.75, 0.9, hero_count) / 0.95
         # Tint: each bird starts out wearing the colour of the patch it was.
         # Darkened, desaturated so skin-coloured birds never read as ghosts.
         tint = cv2.GaussianBlur(frame, (0, 0), 6)[py, px][:, ::-1].astype(np.float32) / 255.0
@@ -316,10 +326,9 @@ class ItachiEffect:
         size = c["size"][active] * pop
         emerge = (1 - smoothstep(0.0, np.where(c["hero"][active], 0.06, 0.16), a_age)) * 0.8
         tint = np.hstack([c["tint"][active], emerge[:, None]])
-        s = a_age / c["dur"][active]
-        fade = np.where(c["cat"][active] == 3, 1 - smoothstep(0.8, 1.0, s), 1.0)
-        extra = np.stack([c["hero"][active].astype(np.float32), fade,
-                          np.zeros_like(fade), np.zeros_like(fade)], 1)
+        extra = np.zeros((len(active), 4), np.float32)
+        extra[:, 0] = c["hero"][active]
+        extra[:, 1] = 1.0  # opaque to the end: birds leave the picture, they never fade
         flap = np.stack([shoulder, hand, sweep, tail], 1)
         del real_t
         return _pack(rot, size, pos, flap, tint, extra)
