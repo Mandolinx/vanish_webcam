@@ -16,7 +16,7 @@ if not exist "%VENV_PY%" (
   if errorlevel 1 goto :error
 )
 
-"%VENV_PY%" -c "import cv2, mediapipe, numpy, pyvirtualcam, moderngl" >nul 2>nul
+"%VENV_PY%" -c "import cv2, mediapipe, numpy, pyvirtualcam, moderngl, webview" >nul 2>nul
 if errorlevel 1 (
   echo [Vanish Lab] Installing the required components. Internet is needed only this once...
   "%VENV_PY%" -m pip install --upgrade pip
@@ -26,7 +26,7 @@ if errorlevel 1 (
 )
 
 echo [Vanish Lab] Starting the webcam...
-"%VENV_PY%" "local_app\vanish_cam.py" %*
+"%VENV_PY%" "local_app\launcher.py" %*
 if errorlevel 1 goto :error
 exit /b 0
 

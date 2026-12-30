@@ -32,14 +32,14 @@ if [ ! -x "$PY" ]; then
   "$PYTHON" -m venv "$VENV" || fail "Could not create the Python environment."
 fi
 
-if ! "$PY" -c "import cv2, mediapipe, numpy, pyvirtualcam, moderngl, pygame" >/dev/null 2>&1; then
+if ! "$PY" -c "import cv2, mediapipe, numpy, pyvirtualcam, moderngl, pygame, webview" >/dev/null 2>&1; then
   echo "[Vanish Lab] Installing the required components. Internet is needed only this once..."
   "$PY" -m pip install --upgrade pip || fail "Could not upgrade pip."
   "$PY" -m pip install -r requirements.txt || fail "Could not install the components."
 fi
 
 echo "[Vanish Lab] Starting the webcam..."
-"$PY" vanish_cam.py "$@"
+"$PY" launcher.py "$@"
 status=$?
 # 130 means the user pressed Ctrl+C: that is a normal way to quit, not a failure.
 if [ "$status" -ne 0 ] && [ "$status" -ne 130 ]; then

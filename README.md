@@ -13,25 +13,27 @@ Runs on **Windows** and on **macOS with Apple silicon** (M1 or later). See [macO
 ## Getting started
 
 1. Windows: double-click `START_LOCAL.bat`. macOS: double-click `START_LOCAL.command` (see [macOS](#macos)).
-2. In the start menu, choose **Normal Vanish**, **Naruto Vanish**, **Particles**, **Goku**, or **Itachi Uchiha Disappear** with the mouse or keys `1` to `5`.
-3. Choose your webcam in the preview, then confirm with the button or `Enter`.
-   Goku then asks how long to hold the gesture to disappear or reappear: press
-   `Enter` for the default 1 second, or type a positive decimal such as `0.5`
-   or `0.1`. A decimal comma (`0,5`) also works. The value must be
-   greater than zero. **Continue** confirms; **Cancel** or `ESC` stops the launch.
+2. In the VanishCam window, choose **Normal Vanish**, **Naruto Vanish**, **Particles**, **Goku**, or **Itachi Uchiha Disappear** with the mouse or keys `1` to `5`.
+   Goku shows how long to hold the gesture: the default is 1 second, and any
+   number greater than zero works, such as `0.5` or `0,5`. Itachi can freeze the
+   room while you are vanished, which fixes a leftover outline of you.
+3. Check the live preview. If it shows the wrong webcam, change it with **−** and **+**.
+   If there is no signal, close other apps that use the webcam and press **Retry camera**.
+   Then press **Start** or `Enter`. The window hides while the effect runs and
+   comes back when you quit the effect with `Q`.
 4. Step out of the camera frame for 4 seconds while the empty background is captured.
 
 **Normal Vanish:** Raise your index and middle fingers in a V sign. The dissolve starts as soon as the gesture is recognized and lasts about 3.6 seconds.
 
 **Particles:** Make the same V sign as in Normal Vanish. Your silhouette breaks into small colored fragments that drift sideways as if carried by the wind. The effect lasts about 2.1 seconds. It captures your silhouette once when the effect starts to keep the video smooth.
 
-**Goku:** After choosing the webcam, set the gesture hold time (default 1 second; decimals such as `0.5` and `0.1` are accepted). Hold your index and middle fingers straight and together against your forehead for the selected duration. Animated vertical comic-style lines run across your silhouette just before you teleport away and linger briefly afterward. To reappear, lower your hand, then repeat the gesture for the same selected duration. The return uses the reverse effect. If you break the pose, the countdown starts over. `assets/teleport.MP3` plays on both disappearance and reappearance. The terminal shows the countdown for each gesture. The `V` and `R` keys are disabled in this mode: the gesture is the only way to disappear and reappear. No text is overlaid on the video.
+**Goku:** Set the gesture hold time before you start (default 1 second; decimals such as `0.5` and `0.1` are accepted). Hold your index and middle fingers straight and together against your forehead for the selected duration. Animated vertical comic-style lines run across your silhouette just before you teleport away and linger briefly afterward. To reappear, lower your hand, then repeat the gesture for the same selected duration. The return uses the reverse effect. If you break the pose, the countdown starts over. `assets/teleport.MP3` plays on both disappearance and reappearance. The terminal shows the countdown for each gesture. The `V` and `R` keys are disabled in this mode: the gesture is the only way to disappear and reappear. No text is overlaid on the video.
 
 **Naruto Vanish:** Bring your palms together in front of the webcam, with your fingers side by side rather than interlaced. Keep both hands visible. As soon as the gesture is recognized, you vanish in a cloud of smoke and a wooden log appears, falls, and remains visible until you press `R`. No microphone is needed. Naruto mode uses `hand_landmarker.task` to track both hands. `assets/vanish.MP3` plays through your computer speakers when the disappearance starts, including when triggered with `V`. You can trigger it again after pressing `R`.
 
-**Itachi Uchiha Disappear (3D):** Touch both hands together in front of your chest. The Sharingan appears on your real eyes (tracked with the Face Landmarker) and turns into the Mangekyo, the scene cools with two red Tsukuyomi flashes, an ink front of feather scales spreads over your body and it bursts into a flock of real 3D crows (articulated wings, motion blur) that carry your silhouette away; 3D feathers drift down and the clean room remains. Separate your hands, then join them again to reappear: the crows converge and rebuild your body. About 5 seconds to vanish, a little faster to reappear, with synthesised sound (Sharingan, boom, wingbeats, caws). It is rendered with OpenGL by the engine in `local_app/itachi_cam/` (needs OpenGL 3.3, available on every supported Windows PC and Apple silicon Mac; `moderngl` is installed by the launcher). Keys: `V` vanish, `R` reappear, `SPACE` new background, `F` fullscreen, `H` hide the status line, `M` mute, `Q` quit. Default size 1280x720 (`--width`/`--height` to change it). If a shadow of your outline remains after you vanish, add `--static-plate` to show only the captured background; the room stays frozen until you reappear. Put `itachi_cam/assets/disappear.wav` and/or `appear.wav` to replace the sound.
+**Itachi Uchiha Disappear (3D):** Touch both hands together in front of your chest. The Sharingan appears on your real eyes (tracked with the Face Landmarker) and turns into the Mangekyo, the scene cools with two red Tsukuyomi flashes, an ink front of feather scales spreads over your body and it bursts into a flock of real 3D crows (articulated wings, motion blur) that carry your silhouette away; 3D feathers drift down and the clean room remains. Separate your hands, then join them again to reappear: the crows converge and rebuild your body. About 5 seconds to vanish, a little faster to reappear, with synthesised sound (Sharingan, boom, wingbeats, caws). It is rendered with OpenGL by the engine in `local_app/itachi_cam/` (needs OpenGL 3.3, available on every supported Windows PC and Apple silicon Mac; `moderngl` is installed by the launcher). Keys: `V` vanish, `R` reappear, `SPACE` new background, `F` fullscreen, `H` hide the status line, `M` mute, `Q` quit. Default size 1280x720 (`--width`/`--height` to change it). If a shadow of your outline remains after you vanish, tick **Freeze the room while vanished** (or add `--static-plate`) to show only the captured background; the room stays frozen until you reappear. Put `itachi_cam/assets/disappear.wav` and/or `appear.wav` to replace the sound.
 
-To start a mode without the menu:
+To start a mode without the VanishCam window:
 
 ```powershell
 local_app\START_LOCAL.bat --mode naruto
@@ -40,6 +42,14 @@ local_app\START_LOCAL.bat --mode particles
 local_app\START_LOCAL.bat --mode goku
 local_app\START_LOCAL.bat --mode itachi
 ```
+
+Without `--camera`, this asks for the webcam in a small preview window. Goku also asks for the hold time, unless you set it in seconds with `--goku-delay`:
+
+```powershell
+local_app\START_LOCAL.bat --mode goku --camera 0 --goku-delay 0.5
+```
+
+Options given without `--mode` apply to every effect you start from the window.
 
 ## Virtual camera and OBS
 
@@ -64,7 +74,7 @@ Requirements: a Mac with Apple silicon (M1 or later; MediaPipe is not available 
    - If it is not executable (for example after downloading a ZIP), run `chmod +x *.command` in this folder.
 2. Allow the camera when macOS asks. If you denied it, enable it in **System Settings > Privacy &
    Security > Camera** for Terminal, then start again.
-3. Everything else works as on Windows: the effect menu, the webcam choice, gestures and keys.
+3. Everything else works as on Windows: the VanishCam window, gestures and keys.
 
 From the Terminal you can pass the same options:
 
@@ -95,6 +105,21 @@ local_app\START_LOCAL.bat --camera 1 --width 1280 --height 720 --fps 30
 ```
 
 To troubleshoot gesture recognition without adding text to the video, pass `--gesture-debug`. Diagnostic information appears only in the terminal.
+
+## Editing the launcher UI
+
+The VanishCam window is a React page in `ui/`, shown by `launcher.py` with [pywebview](https://pywebview.flowrl.com/). You need [Node.js](https://nodejs.org/) 22.12 or later only to change it.
+
+```bash
+cd ui
+npm ci
+npm run dev
+npm run build
+```
+
+`npm run dev` prints an address to open in a normal browser. The page uses a simulated webcam there, so it does not need Python. `npm run build` writes the page that the app loads to `ui/dist`. Commit `ui/dist` with your change, because people who run the app do not have Node.
+
+If the window cannot open because pywebview or `ui/dist` is missing, the app shows its older, simpler menus instead.
 
 ## Visual assets
 

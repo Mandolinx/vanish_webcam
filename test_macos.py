@@ -85,7 +85,7 @@ class MacLauncherTests(unittest.TestCase):
         text = (ROOT / "START_LOCAL.command").read_text(encoding="utf-8")
         self.assertIn('uname -m)" != "arm64"', text)
         self.assertIn("pip install -r requirements.txt", text)
-        self.assertIn('vanish_cam.py "$@"', text)
+        self.assertIn('launcher.py "$@"', text)
 
     def test_windows_only_packages_are_skipped_on_mac(self):
         lines = (ROOT / "requirements.txt").read_text(encoding="utf-8").splitlines()

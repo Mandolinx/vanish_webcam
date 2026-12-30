@@ -15,7 +15,7 @@ from pathlib import Path
 
 _ROI_NOTICE = b"Using NORM_RECT without IMAGE_DIMENSIONS is only supported for the square ROI."
 _ROI_SOURCE = b"landmark_projection_calculator.cc:"
-_CHILD_MARKER = "VANISH_CAM_FILTERED_CHILD"
+CHILD_MARKER = "VANISH_CAM_FILTERED_CHILD"
 
 
 def forward_stderr(source, destination) -> None:
@@ -34,7 +34,7 @@ def forward_stderr(source, destination) -> None:
 
 def run_local_filtered(script: Path, arguments: list[str]) -> int:
     environment = os.environ.copy()
-    environment[_CHILD_MARKER] = "1"
+    environment[CHILD_MARKER] = "1"
     process = subprocess.Popen(
         [sys.executable, str(script), *arguments],
         stdin=None,
@@ -56,5 +56,5 @@ def run_local_filtered(script: Path, arguments: list[str]) -> int:
 
 
 def needs_filter(arguments: list[str]) -> bool:
-    return (os.environ.get(_CHILD_MARKER) != "1"
+    return (os.environ.get(CHILD_MARKER) != "1"
             and not any(flag in arguments for flag in ("--self-test", "--help", "-h")))

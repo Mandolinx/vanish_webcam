@@ -1,0 +1,364 @@
+:root {
+  color-scheme: dark;
+  --ground: #0c0e11;
+  --panel: #14181d;
+  --raised: #1c2127;
+  --line: #2a3139;
+  --text: #eef1f4;
+  --muted: #98a3ae;
+  --accent: #00d5ff;
+  --danger: #ff8f7d;
+  font: 14px/1.45 system-ui, sans-serif;
+  color: var(--text);
+  background: var(--ground);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+body {
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.app {
+  height: 100vh;
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / minmax(300px, 5fr) minmax(0, 8fr);
+  gap: 18px 24px;
+  padding: 18px 24px 20px;
+}
+
+header {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+header svg {
+  color: var(--accent);
+}
+
+h1 {
+  font-size: 19px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+header p {
+  margin-left: auto;
+  color: var(--muted);
+}
+
+kbd {
+  font: inherit;
+  font-size: 12px;
+  color: var(--text);
+  padding: 1px 6px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+
+/* Effects */
+
+.effects {
+  border: 0;
+  padding: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+legend {
+  position: absolute;
+  opacity: 0;
+}
+
+.card {
+  position: relative;
+  flex: 1;
+  max-height: 112px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 18px;
+}
+
+/* The radio button itself is the surface of the card. */
+.card input {
+  appearance: none;
+  position: absolute;
+  inset: 0;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  transition: background-color 120ms, border-color 120ms;
+}
+
+.card input:hover,
+.card input:checked {
+  background: var(--raised);
+}
+
+.card input:checked {
+  border-color: var(--accent);
+}
+
+input:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.card span {
+  position: relative;
+  pointer-events: none;
+}
+
+.number {
+  width: 1ch;
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+:checked ~ .number {
+  color: var(--accent);
+}
+
+.text strong {
+  display: block;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.text span {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* The chosen card breaks into pixels at its corner, like the logo. */
+.card .pixels {
+  position: absolute;
+  inset: 0;
+}
+
+.pixels i {
+  position: absolute;
+  background: var(--accent);
+  opacity: 0;
+  transform: translate(-8px, 8px);
+  transition: transform 220ms ease-out, opacity 120ms;
+}
+
+.pixels i:nth-child(1) {
+  top: 14px;
+  right: 24px;
+  width: 9px;
+  height: 9px;
+}
+
+.pixels i:nth-child(2) {
+  top: 6px;
+  right: 16px;
+  width: 7px;
+  height: 7px;
+}
+
+.pixels i:nth-child(3) {
+  top: -1px;
+  right: 9px;
+  width: 5px;
+  height: 5px;
+}
+
+:checked ~ .pixels i {
+  opacity: 1;
+  transform: none;
+}
+
+/* Preview */
+
+main {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.preview {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-align: center;
+  background: #000;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.preview strong {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.preview p {
+  max-width: 44ch;
+  color: var(--muted);
+}
+
+/* Controls */
+
+button {
+  font: inherit;
+  color: var(--text);
+  height: 36px;
+  padding: 0 14px;
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+button:hover:enabled {
+  border-color: var(--muted);
+}
+
+button:disabled {
+  color: var(--muted);
+  opacity: 0.55;
+}
+
+.camera {
+  display: flex;
+  justify-content: space-between;
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+}
+
+.stepper button {
+  width: 44px;
+  font-size: 18px;
+  line-height: 1;
+}
+
+.stepper output {
+  width: 84px;
+  text-align: center;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.launch {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  min-height: 84px;
+  padding: 12px 14px 12px 18px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.options {
+  flex: 1;
+  min-width: 0;
+}
+
+.options p {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.field + p {
+  margin-top: 4px;
+}
+
+.options .invalid {
+  color: var(--danger);
+}
+
+.field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.field input[type='text'] {
+  width: 64px;
+  height: 32px;
+  font: inherit;
+  text-align: center;
+  color: var(--text);
+  background: var(--ground);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.field [aria-invalid='true'] {
+  border-color: var(--danger);
+}
+
+.field input[type='checkbox'] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent);
+}
+
+.start {
+  height: 52px;
+  min-width: 148px;
+  font-size: 16px;
+  font-weight: 650;
+  color: #00222a;
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.start:hover:enabled {
+  background: #5ce4ff;
+  border-color: #5ce4ff;
+}
+
+.start:disabled {
+  color: var(--muted);
+  background: var(--raised);
+  border-color: var(--line);
+}
+
+.note {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.note.error {
+  max-height: 6em;
+  overflow-y: auto;
+  color: var(--danger);
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
