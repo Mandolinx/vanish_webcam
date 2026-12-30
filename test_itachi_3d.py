@@ -2,6 +2,7 @@
 
 import argparse
 import importlib
+import sys
 import unittest
 from unittest.mock import MagicMock, patch
 
@@ -10,7 +11,7 @@ from local_app import vanish_cam as app
 
 def vanish_args(**overrides):
     values = dict(camera=2, width=960, height=540, fps=30.0, no_mirror=False, fullscreen=False,
-                  gesture_debug=False, virtual_camera=None, virtual_backend=None, virtual_device=None,
+                  gesture_debug=False, static_plate=False, virtual_camera=None, virtual_backend=None, virtual_device=None,
                   mode="itachi", self_test=False)
     values.update(overrides)
     return argparse.Namespace(**values)
@@ -39,6 +40,12 @@ class Itachi3DTests(unittest.TestCase):
         self.assertEqual(options.quality, "high")
         custom = app.itachi_args(vanish_args(width=1920, height=1080))
         self.assertEqual((custom.width, custom.height), (1920, 1080))
+
+    def test_static_plate_reaches_the_engine_from_the_command_line(self):
+        for extra, expected in (([], False), (["--static-plate"], True)):
+            with self.subTest(extra=extra), \
+                 patch.object(sys, "argv", ["vanish_cam.py", "--mode", "itachi", *extra]):
+                self.assertIs(app.itachi_args(app.parse_args()).static_plate, expected)
 
     def test_run_routes_itachi_to_the_3d_engine_with_the_guard(self):
         guard, modes = MagicMock(), []

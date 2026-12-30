@@ -155,6 +155,10 @@ def parse_args() -> argparse.Namespace:
         "--gesture-debug", action="store_true",
         help="Print the recognition status in the terminal (no text on the video)",
     )
+    parser.add_argument(
+        "--static-plate", action="store_true",
+        help="Itachi only: show the captured background instead of the live room while vanished",
+    )
     parser.add_argument("--self-test", action="store_true", help=argparse.SUPPRESS)
     return parser.parse_args()
 
@@ -947,7 +951,7 @@ def itachi_args(args: argparse.Namespace) -> argparse.Namespace:
     options = itachi_app().parse_args([])
     if (args.width, args.height) != (960, 540):
         options.width, options.height = args.width, args.height
-    for name in ("camera", "fps", "no_mirror", "fullscreen", "gesture_debug",
+    for name in ("camera", "fps", "no_mirror", "fullscreen", "gesture_debug", "static_plate",
                  "virtual_camera", "virtual_backend", "virtual_device"):
         setattr(options, name, getattr(args, name))
     return options
