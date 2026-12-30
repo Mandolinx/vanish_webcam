@@ -27,7 +27,7 @@ from mediapipe.tasks import python
 from mediapipe.tasks.python import vision
 
 try:
-    from .goku_settings import choose_goku_delay
+    from .goku_settings import choose_goku_delay, parse_goku_delay
     from .goku_effect import (
         GokuGestureGate, GokuPoseRecognizer, GokuTeleport, HOLD_SECONDS,
         TELEPORT_SECONDS,
@@ -39,7 +39,7 @@ try:
     )
     from .vanish_sound import SOUND_PATH, TELEPORT_SOUND_PATH, VanishSound
 except ImportError:
-    from goku_settings import choose_goku_delay
+    from goku_settings import choose_goku_delay, parse_goku_delay
     from goku_effect import (
         GokuGestureGate, GokuPoseRecognizer, GokuTeleport, HOLD_SECONDS,
         TELEPORT_SECONDS,
@@ -121,6 +121,13 @@ def positive_fps(value: str) -> float:
     return fps
 
 
+def goku_hold_time(value: str) -> float:
+    try:
+        return parse_goku_delay(value)
+    except ValueError:
+        raise argparse.ArgumentTypeError("the hold time must be a number greater than zero.") from None
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Choose a disappearance effect for the webcam."
@@ -158,6 +165,10 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--static-plate", action="store_true",
         help="Itachi only: show the captured background instead of the live room while vanished",
+    )
+    parser.add_argument(
+        "--goku-delay", type=goku_hold_time, default=None, metavar="SECONDS",
+        help="Goku only: gesture hold time; if omitted, choose it in the start menu",
     )
     parser.add_argument("--self-test", action="store_true", help=argparse.SUPPRESS)
     return parser.parse_args()
@@ -917,7 +928,7 @@ def run(guard=None, on_mode=None) -> int:
                        if check else choose_camera(mirror=not args.no_mirror))
         if args.camera is None:
             return 0
-    if mode == "goku":
+    if mode == "goku" and getattr(args, "goku_delay", None) is None:
         args.goku_delay = choose_goku_delay(guard=check) if check else choose_goku_delay()
         if args.goku_delay is None:
             return 0

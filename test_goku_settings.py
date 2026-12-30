@@ -1,3 +1,4 @@
+import io
 import unittest
 from contextlib import ExitStack
 from types import SimpleNamespace
@@ -57,6 +58,25 @@ class SettingsTests(unittest.TestCase):
                  patch.object(app,'run_camera',side_effect=video):
                 self.assertEqual(app.run(),0)
             self.assertEqual(events,['camera','delay']+(['video'] if delay is not None else []))
+
+    def test_delay_option_replaces_the_menu(self):
+        for text,expected in (('2',2),('0,5',.5)):
+            argv=['vanish_cam.py','--mode','goku','--camera','1','--goku-delay',text]
+            with patch('sys.argv',argv), \
+                 patch.object(app,'choose_goku_delay') as menu, \
+                 patch.object(app,'run_camera',return_value=0) as video:
+                self.assertEqual(app.run(),0)
+            menu.assert_not_called()
+            self.assertEqual(video.call_args.args[0].goku_delay,expected)
+
+    def test_invalid_delay_option_is_a_usage_error(self):
+        for text in ('0','-1','abc','nan'):
+            with patch('sys.argv',['vanish_cam.py','--goku-delay',text]), \
+                 patch('sys.stderr',io.StringIO()) as errors:
+                with self.assertRaises(SystemExit) as stopped:
+                    app.parse_args()
+            self.assertEqual(stopped.exception.code,2)
+            self.assertIn('--goku-delay',errors.getvalue())
 
     def test_other_modes_skip_delay_and_camera_cancel_stops_launch(self):
         for mode in ('naruto','goku'):
