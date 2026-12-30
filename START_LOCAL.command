@@ -39,4 +39,9 @@ if ! "$PY" -c "import cv2, mediapipe, numpy, pyvirtualcam, moderngl, pygame" >/d
 fi
 
 echo "[Vanish Lab] Starting the webcam..."
-"$PY" vanish_cam.py "$@" || fail "Could not start Vanish Lab."
+"$PY" vanish_cam.py "$@"
+status=$?
+# 130 means the user pressed Ctrl+C: that is a normal way to quit, not a failure.
+if [ "$status" -ne 0 ] && [ "$status" -ne 130 ]; then
+  fail "Vanish Lab stopped because of an error."
+fi
