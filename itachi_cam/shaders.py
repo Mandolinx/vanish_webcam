@@ -284,7 +284,7 @@ void main() {
     float m = mm.r;
     // Clean plate: live video wherever the person is not, so the room keeps
     // its real noise and lighting; the captured background fills the person.
-    vec3 plate = mix(live, texture(u_plate, uv).bgr, u_live_plate > 0.5 ? mm.g : 1.0);
+    vec3 plate = mix(live, texture(u_plate, uv).bgr, mix(1.0, mm.g, u_live_plate));
     float rel = texture(u_release, uv).r;
     vec4 nz = texture(u_noise, uv * vec2(u_res.x / u_res.y, 1.0) * 2.2);
     float d = rel - u_tau + (nz.r - 0.5) * 0.10;

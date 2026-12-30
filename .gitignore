@@ -9,6 +9,7 @@ __pycache__/
 /build/
 /dist/*
 *.exe
+/ui/node_modules/
 
 # Itachi 3D engine: generated audio cache and preview renders.
 /itachi_cam/cache/
