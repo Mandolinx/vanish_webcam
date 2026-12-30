@@ -54,7 +54,7 @@ class Quality:
 QUALITY = {
     "low": Quality(1, 4, 2, 0.6, 0.5),
     "medium": Quality(1, 8, 4, 0.85, 0.8),
-    "high": Quality(2, 4, 6, 1.0, 1.0),
+    "high": Quality(1, 8, 6, 1.0, 1.0),
     "ultra": Quality(2, 8, 8, 1.25, 1.4),
 }
 

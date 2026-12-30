@@ -16,6 +16,7 @@ import argparse
 import sys
 import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 
 import cv2
 import numpy as np
@@ -287,6 +288,7 @@ def run(args: argparse.Namespace, guard=None, window: str = WINDOW) -> int:
     renderer = Renderer(width, height, quality.supersample, quality.msaa, quality.motion_samples)
     print(f"[Itachi] GPU: {renderer.ctx.info['GL_RENDERER']}  quality {args.quality}")
     segmenter, hands, eyes_tracker = Segmenter(), HandSeal(), EyeTracker()
+    eye_worker = ThreadPoolExecutor(max_workers=1)
     vcam = open_virtual_camera(args, width, height)
     gate = GestureGate()
 
@@ -405,7 +407,7 @@ def run(args: argparse.Namespace, guard=None, window: str = WINDOW) -> int:
                 if room and phase == "vanished":
                     renderer.show_plate(room.frame_at(now - t_start))
                 need_check = now - last_check >= 0.085
-                if phase == "vanished" or need_check:
+                if need_check or (phase == "vanished" and live_room):
                     mask, dilated = segmenter(frame, ms, width, height)
                     if need_check:
                         last_check = now
@@ -433,8 +435,13 @@ def run(args: argparse.Namespace, guard=None, window: str = WINDOW) -> int:
                 tau = TOTAL - age * APPEAR_SPEED if appearing else age
                 if room:
                     renderer.show_plate(room.frame_at(now - t_start))
-                mask, dilated = segmenter(frame, ms, width, height)
-                eyes = eyes_tracker(to_mp(frame), ms) if tau < BURST[1] + 0.15 else None
+                body_visible = tau < BURST[1] + 0.15
+                pending_eyes = (eye_worker.submit(lambda: eyes_tracker(to_mp(frame), ms))
+                                if body_visible else None)
+                # Once the body is gone, only the live room still needs to know where the person is.
+                if body_visible or live_room:
+                    mask, dilated = segmenter(frame, ms, width, height)
+                eyes = pending_eyes.result() if pending_eyes else None
                 output = effect.render(tau, -1.0 if appearing else 1.0, frame, mask, dilated, eyes,
                                        live_room, not args.no_flash, now - t_start, fps_est)
                 status = ""
@@ -482,6 +489,7 @@ def run(args: argparse.Namespace, guard=None, window: str = WINDOW) -> int:
         grabber.close()
         if vcam is not None:
             vcam.close()
+        eye_worker.shutdown()
         segmenter.close()
         hands.close()
         eyes_tracker.close()

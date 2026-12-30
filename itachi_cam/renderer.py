@@ -188,8 +188,8 @@ class Renderer:
 
     def upload_frame(self, frame_bgr: np.ndarray, mask: np.ndarray, dilated: np.ndarray) -> None:
         self.cam_tex.write(np.ascontiguousarray(frame_bgr).tobytes())
-        packed = np.dstack((np.clip(mask, 0, 1), np.clip(dilated, 0, 1)))
-        self.mask_tex.write(np.ascontiguousarray((packed * 255).astype(np.uint8)).tobytes())
+        packed = cv2.merge([cv2.convertScaleAbs(m, alpha=255) for m in (mask, dilated)])
+        self.mask_tex.write(packed.tobytes())
 
     def upload_release(self, release: np.ndarray) -> None:
         self.release_tex.write(np.ascontiguousarray(release.astype(np.float32)).tobytes())
