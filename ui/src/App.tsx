@@ -67,7 +67,6 @@ export function App({ settings }: { settings: Settings }) {
               <strong>{EFFECTS[item].title}</strong>
               <span>{EFFECTS[item].detail}</span>
             </span>
-            <span className="pixels" aria-hidden="true"><i /><i /><i /></span>
           </label>
         ))}
       </fieldset>

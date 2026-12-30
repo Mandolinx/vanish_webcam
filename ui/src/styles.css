@@ -142,46 +142,6 @@ button:focus-visible {
   color: var(--muted);
 }
 
-/* The chosen card breaks into pixels at its corner, like the logo. */
-.card .pixels {
-  position: absolute;
-  inset: 0;
-}
-
-.pixels i {
-  position: absolute;
-  background: var(--accent);
-  opacity: 0;
-  transform: translate(-8px, 8px);
-  transition: transform 220ms ease-out, opacity 120ms;
-}
-
-.pixels i:nth-child(1) {
-  top: 14px;
-  right: 24px;
-  width: 9px;
-  height: 9px;
-}
-
-.pixels i:nth-child(2) {
-  top: 6px;
-  right: 16px;
-  width: 7px;
-  height: 7px;
-}
-
-.pixels i:nth-child(3) {
-  top: -1px;
-  right: 9px;
-  width: 5px;
-  height: 5px;
-}
-
-:checked ~ .pixels i {
-  opacity: 1;
-  transform: none;
-}
-
 /* Preview */
 
 main {
